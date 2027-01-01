@@ -997,7 +997,8 @@ index 3016f33..adab901 100644
        case UnitType.MIRV:
 -        return (game: Game, player: Player) => {
 +        return variantPrice("mirv", (game: Game, player: Player) => {
-           if (             player.type() === PlayerType.Human &&
+           if (
+             player.type() === PlayerType.Human &&
              this.hasInfiniteGoldFor(player)
 @@ -370,7 +400,7 @@ export class EngineConfig extends Config {
              return 0n;
@@ -1996,7 +1997,8 @@ index 0000000..b55fb9e
 +    const owner = this.airport.owner();
 +
 +    // 국내선 수입
-+    if (ticks % AIRPORT_DOMESTIC_TICKS === 0) {+      owner.addGold(this.income(), this.airport.tile());
++    if (ticks % AIRPORT_DOMESTIC_TICKS === 0) {
++      owner.addGold(this.income(), this.airport.tile());
 +    }
 +
 +    if (this.plane !== null) {
@@ -2995,7 +2997,8 @@ index 7d2222e..b59e640 100644
 +    const structureRng = new PseudoRandom(mg.ticks() + this.nuke!.id());
      for (const unit of mg.units()) {
        const type = unit.type();
-+      if (sparesStructures && Structures.has(type)) continue; // 중성자탄       if (
++      if (sparesStructures && Structures.has(type)) continue; // 중성자탄
+       if (
          type === UnitType.AtomBomb ||
          type === UnitType.HydrogenBomb ||
          type === UnitType.MIRVWarhead ||
@@ -3994,7 +3997,8 @@ index 0000000..8b8b38d
 +      gold >= cost(UnitType.Metropolis) * 2n &&
 +      this.place(UnitType.Metropolis)
 +    ) {
-+      return;+    }
++      return;
++    }
 +    // 1) 민간 공항 (돈 버는 건물): 최대 3개
 +    if (
 +      this.count(UnitType.CivilAirport) < 3 &&
@@ -4993,7 +4997,8 @@ zb7AXx!|-oOGV6m9(Y@mjnt`RfEIQ}%Um6dudPn}L{2KK+FgY?4a;~u5@uc)KOEJ|5
 zw)Cm{_(%6h2Ap?M&hRI*y!Q_|W@yoSXBeMTi$7HiWI@h8zVi4uT-k6eNn8cDIlSV7
 z+DcOz&(S|tPg5wzMP|c?c?HNt?cW7|Og`~i$dIX?q5xVM!pus0rzu1f+yTRGDbO4U
 zIuAAsuMtCXKD}U+-RpQSqu#H1AHdi4XS%m5HHMZi^m8a;W0{sW87{8!1UAn#$SpPZ
-zYc$gXqUWzia+9MWW2&&)`Z5&Cux16SianKz-K@`O3=6(HOMs>BbD^O%zf1EoUGtXNz&|PTnS3|xt<||55lYEUf^p7H*f1&)d36Y%3bN%@1=0EA*N#pxfKKD8dT8maf2(1g7
+zYc$gXqUWzia+9MWW2&&)`Z5&Cux16SianKz-K@`O3=6(HOMs>BbD^O%zf1EoUGtXN
+z&|PTnS3|xt<||55lYEUf^p7H*f1&)d36Y%3bN%@1=0EA*N#pxfKKD8dT8maf2(1g7
 zQWRb=<8X<BSnHQ*+^sIC0_9M6^D@=3!*TQ8UIP}FZAC$IJA+=?HsIRrj|Z>G(CG9q
 z)WW#Y*E?K{wmEmYf1IpLs6(iz+mpVBJ-~j>*6^t{aG*~Sd@cxT0U8wA3!}OT^ICE;
 zPVrC{N)=I~qY!2%a4xBc#b%ESY7=ZCg^_|E0vQI2qq}I{iYJedJq9fS$MI7Mn)Uo=
@@ -5992,7 +5997,8 @@ index 4ad2d5a..804ac43 100644
 +      "weapon_howitzer": {
 +        "name": "자주포",
 +        "desc": "적 진지를 두드리는 자주 곡사포."
-+      },+      "weapon_atgm": {
++      },
++      "weapon_atgm": {
 +        "name": "유도 미사일",
 +        "desc": "정밀 유도되는 대전차·대인 미사일."
 +      },
@@ -6128,7 +6134,7 @@ index 4ad2d5a..804ac43 100644
    }
  }
 diff --git a/src/client/HostLobbyModal.ts b/src/client/HostLobbyModal.ts
-index 54b8e96..58eec62 100644
+index 54b8e96..751fa1f 100644
 --- a/src/client/HostLobbyModal.ts
 +++ b/src/client/HostLobbyModal.ts
 @@ -1,3 +1,4 @@
@@ -6136,17 +6142,16 @@ index 54b8e96..58eec62 100644
  import {
    Difficulty,
    GameMapSize,
-@@ -115,6 +116,9 @@ export class HostLobbyModal extends BaseModal {
+@@ -115,6 +116,8 @@ export class HostLobbyModal extends BaseModal {
    @state() private customAlliances: boolean = false;
    @state() private customAllianceMinutes: number | undefined = undefined;
    @state() private doomsdayClock: boolean = false;
 +  // 새 모드 (게임 시작 전에 켜고 끈다)
 +  @state() private modCollapse = false;
-+  @state() private modRegions = false;
    @state() private doomsdayClockSpeed: DoomsdayClockSpeed = "normal";
    @state() private overtime: boolean = false;
    @state() private overtimeStartMinutes: number | undefined = undefined;
-@@ -772,6 +776,7 @@ export class HostLobbyModal extends BaseModal {
+@@ -772,6 +775,7 @@ export class HostLobbyModal extends BaseModal {
                      checked: this.doomsdayClock,
                      doomsdayClockSpeed: this.doomsdayClockSpeed,
                    },
@@ -6154,7 +6159,7 @@ index 54b8e96..58eec62 100644
                    // Host cheats and public listing are mutually exclusive
                    // (the server rejects both combinations), so the controls
                    // disappear while the lobby is listed.
-@@ -786,6 +791,30 @@ export class HostLobbyModal extends BaseModal {
+@@ -786,6 +790,31 @@ export class HostLobbyModal extends BaseModal {
                  ],
                  inputCards,
                },
@@ -6178,30 +6183,26 @@ index 54b8e96..58eec62 100644
 +                    labelKey: "game_settings.mod_regions",
 +                    descKey: "game_settings.mod_regions_desc",
 +                    iconSrc: assetUrl("images/RegionsIconWhite.svg"),
-+                    checked: this.modRegions,
++                    checked: false,
++                    comingSoon: true,
 +                  },
 +                ],
 +              },
                hostCheats: {
                  titleKey: "host_modal.host_cheats",
                  visible: this.hostCheatsEnabled && !this.publiclyListed,
-@@ -1121,6 +1150,8 @@ export class HostLobbyModal extends BaseModal {
+@@ -1121,6 +1150,7 @@ export class HostLobbyModal extends BaseModal {
      this.customAlliances = false;
      this.customAllianceMinutes = undefined;
      this.doomsdayClock = false;
 +    this.modCollapse = false;
-+    this.modRegions = false;
      this.doomsdayClockSpeed = "normal";
      this.overtime = false;
      this.overtimeStartMinutes = undefined;
-@@ -1236,6 +1267,16 @@ export class HostLobbyModal extends BaseModal {
+@@ -1236,6 +1266,12 @@ export class HostLobbyModal extends BaseModal {
          this.doomsdayClock = checked;
          void this.putGameConfig();
          break;
-+      case "game_settings.mod_regions":
-+        this.modRegions = checked;
-+        void this.putGameConfig();
-+        break;
 +      case "game_settings.mod_collapse":
 +        this.modCollapse = checked;
 +        // 붕괴 모드는 인구 무한 설정을 쓰지 않는다
@@ -6211,12 +6212,12 @@ index 54b8e96..58eec62 100644
        case "host_modal.host_cheats":
          this.hostCheatsEnabled = checked;
          void this.putGameConfig();
-@@ -1987,6 +2028,8 @@ export class HostLobbyModal extends BaseModal {
+@@ -1987,6 +2023,8 @@ export class HostLobbyModal extends BaseModal {
              doomsdayClock: this.doomsdayClock
                ? { enabled: true, speed: this.doomsdayClockSpeed }
                : { enabled: false },
 +            // 모드 스위치: 꺼졌을 때도 값을 보내야 서버가 이전 설정을 지운다
-+            mods: { collapse: this.modCollapse, regions: this.modRegions },
++            mods: { collapse: this.modCollapse },
              // Same {enabled:false} rule as doomsdayClock above: undefined is
              // dropped by JSON.stringify, so the toggle could never turn off.
              overtime: this.overtime
@@ -6249,20 +6250,19 @@ index 01f2a04..fea59dd 100644
            this.keybindMatchesEvent(e, this.keybinds.coordinateGrid) &&
            !e.repeat
 diff --git a/src/client/SinglePlayerModal.ts b/src/client/SinglePlayerModal.ts
-index df86986..658e1d5 100644
+index df86986..dae81e6 100644
 --- a/src/client/SinglePlayerModal.ts
 +++ b/src/client/SinglePlayerModal.ts
-@@ -240,6 +240,9 @@ export class SinglePlayerModal extends BaseModal {
+@@ -240,6 +240,8 @@ export class SinglePlayerModal extends BaseModal {
      DEFAULT_OPTIONS.customAllianceMinutes;
    @state() private waterNukes: boolean = DEFAULT_OPTIONS.waterNukes;
    @state() private doomsdayClock: boolean = DEFAULT_OPTIONS.doomsdayClock;
 +  // 새 모드 (게임 시작 전에 켜고 끈다)
 +  @state() private modCollapse = false;
-+  @state() private modRegions = false;
    @state() private doomsdayClockSpeed: DoomsdayClockSpeed =
      DEFAULT_OPTIONS.doomsdayClockSpeed;
    @state() private overtime: boolean = DEFAULT_OPTIONS.overtime;
-@@ -623,6 +626,30 @@ export class SinglePlayerModal extends BaseModal {
+@@ -623,6 +625,31 @@ export class SinglePlayerModal extends BaseModal {
                  ],
                  inputCards,
                },
@@ -6286,38 +6286,34 @@ index df86986..658e1d5 100644
 +                    labelKey: "game_settings.mod_regions",
 +                    descKey: "game_settings.mod_regions_desc",
 +                    iconSrc: assetUrl("images/RegionsIconWhite.svg"),
-+                    checked: this.modRegions,
++                    checked: false,
++                    comingSoon: true,
 +                  },
 +                ],
 +              },
                unitTypes: {
                  titleKey: "game_settings.disable_units",
                  disabledUnits: this.disabledUnits,
-@@ -690,6 +717,8 @@ export class SinglePlayerModal extends BaseModal {
+@@ -690,6 +717,7 @@ export class SinglePlayerModal extends BaseModal {
        this.customAllianceMinutes !== DEFAULT_OPTIONS.customAllianceMinutes ||
        this.waterNukes !== DEFAULT_OPTIONS.waterNukes ||
        this.doomsdayClock !== DEFAULT_OPTIONS.doomsdayClock ||
 +      this.modCollapse ||
-+      this.modRegions ||
        // Pace only matters when the mode is on (startGame drops it when off).
        (this.doomsdayClock &&
          this.doomsdayClockSpeed !== DEFAULT_OPTIONS.doomsdayClockSpeed) ||
-@@ -821,6 +850,8 @@ export class SinglePlayerModal extends BaseModal {
+@@ -821,6 +849,7 @@ export class SinglePlayerModal extends BaseModal {
      this.customAllianceMinutes = DEFAULT_OPTIONS.customAllianceMinutes;
      this.waterNukes = DEFAULT_OPTIONS.waterNukes;
      this.doomsdayClock = DEFAULT_OPTIONS.doomsdayClock;
 +    this.modCollapse = false;
-+    this.modRegions = false;
      this.doomsdayClockSpeed = DEFAULT_OPTIONS.doomsdayClockSpeed;
      this.overtime = DEFAULT_OPTIONS.overtime;
      this.overtimeStartMinutes = DEFAULT_OPTIONS.overtimeStartMinutes;
-@@ -1035,6 +1066,14 @@ export class SinglePlayerModal extends BaseModal {
+@@ -1035,6 +1064,11 @@ export class SinglePlayerModal extends BaseModal {
        case "game_settings.water_nukes":
          this.waterNukes = checked;
          break;
-+      case "game_settings.mod_regions":
-+        this.modRegions = checked;
-+        break;
 +      case "game_settings.mod_collapse":
 +        this.modCollapse = checked;
 +        // 붕괴 모드는 인구 무한 설정을 쓰지 않는다
@@ -6326,20 +6322,13 @@ index df86986..658e1d5 100644
        case "game_settings.doomsday_clock":
          this.doomsdayClock = checked;
          break;
-@@ -1366,6 +1405,16 @@ export class SinglePlayerModal extends BaseModal {
+@@ -1366,6 +1400,9 @@ export class SinglePlayerModal extends BaseModal {
                ? { customAllianceDuration: this.customAllianceMinutes ?? 0 }
                : {}),
              ...(this.waterNukes ? { waterNukes: true } : {}),
-+            ...(this.modCollapse || this.modRegions
-+              ? {
-+                  mods: {
-+                    ...(this.modCollapse ? { collapse: true } : {}),
-+                    ...(this.modRegions ? { regions: true } : {}),
-+                  },
-+                }
++            ...(this.modCollapse
++              ? { mods: { collapse: true }, infiniteTroops: false }
 +              : {}),
-+            // 붕괴 모드는 인구 무한 설정을 쓰지 않는다
-+            ...(this.modCollapse ? { infiniteTroops: false } : {}),
              ...(this.doomsdayClock
                ? {
                    doomsdayClock: {
@@ -6991,7 +6980,8 @@ index 0000000..5f5ee9b
 +  }
 +
 +  init() {
-+    this.eventBus.on(ToggleModPanelEvent, () => {+      this.visible = !this.visible;
++    this.eventBus.on(ToggleModPanelEvent, () => {
++      this.visible = !this.visible;
 +    });
 +  }
 +
@@ -7990,7 +7980,8 @@ diff --git a/src/client/view/PlayerView.ts b/src/client/view/PlayerView.ts
 index df43c93..619353b 100644
 --- a/src/client/view/PlayerView.ts
 +++ b/src/client/view/PlayerView.ts
-@@ -1,3 +1,8 @@+import {
+@@ -1,3 +1,8 @@
++import {
 +  parseRegions,
 +  RegionInfo,
 +} from "@openfront/engine-api/game/RegionRules";
@@ -8038,10 +8029,10 @@ index 5b22845..5e4007e 100644
    "nameReveals",
 diff --git a/tests/AirPowerMod.test.ts b/tests/AirPowerMod.test.ts
 new file mode 100644
-index 0000000..c6076d4
+index 0000000..6190b06
 --- /dev/null
 +++ b/tests/AirPowerMod.test.ts
-@@ -0,0 +1,1902 @@
+@@ -0,0 +1,1862 @@
 +import {
 +  PlayerInfo,
 +  PlayerType,
@@ -8989,7 +8980,8 @@ index 0000000..c6076d4
 +    if (withSam) {
 +      const sam = a.buildUnit(UnitType.SAMLauncher, g.ref(22, 20), {});
 +      g.addExecution(new SAMLauncherExecution(a, null, sam));
-+    }+    executeTicks(g, 400);
++    }
++    executeTicks(g, 400);
 +    if (equipEmp) {
 +      c.setModLevel("bomb_emp", 1);
 +      c.setModLevel("slot_abomb", 5);
@@ -9903,46 +9895,6 @@ index 0000000..c6076d4
 +    }
 +  });
 +});
-+
-+describe("Capital & regions mode switch", () => {
-+  test("the config reads mods.regions and both modes can be on together", () => {
-+    const regions = new EngineConfig(
-+      { mods: { regions: true } } as unknown as GameConfig,
-+      false,
-+    );
-+    expect(regions.regionsMode()).toBe(true);
-+    expect(regions.collapseMode()).toBe(false);
-+    const both = new EngineConfig(
-+      { mods: { collapse: true, regions: true } } as unknown as GameConfig,
-+      false,
-+    );
-+    expect(both.regionsMode()).toBe(true);
-+    expect(both.collapseMode()).toBe(true);
-+  });
-+
-+  test("with the mode on, the new buildings can be built and show up as buildable", async () => {
-+    const g = await setup(
-+      "plains",
-+      { instantBuild: true, mods: { regions: true } } as never,
-+      [new PlayerInfo("a", PlayerType.Human, null, "a")],
-+    );
-+    const a = g.player("a");
-+    for (let x = 0; x < 40; x++)
-+      for (let y = 0; y < 40; y++) a.conquer(g.ref(x, y));
-+    a.addGold(1_000_000_000n);
-+    executeTicks(g, 5);
-+    const buildable = a.buildableUnits(g.ref(20, 20)).map((u) => u.type);
-+    for (const t of [
-+      UnitType.Kindergarten,
-+      UnitType.Elementary,
-+      UnitType.MiddleSchool,
-+      UnitType.HighSchool,
-+      UnitType.Corporation,
-+    ]) {
-+      expect(buildable).toContain(t);
-+    }
-+  });
-+});
 diff --git a/tests/__snapshots__/NationGoldPerMinute.test.ts.snap b/tests/__snapshots__/NationGoldPerMinute.test.ts.snap
 index f817747..22a1bb9 100644
 --- a/tests/__snapshots__/NationGoldPerMinute.test.ts.snap
@@ -9988,7 +9940,8 @@ index f817747..22a1bb9 100644
        "minute": 16,
 -      "ports": 115,
 -      "shipsArrived": 218,
--      "tradeGold": 54240000,-      "tradeShipsAtSea": 465,
+-      "tradeGold": 54240000,
+-      "tradeShipsAtSea": 465,
 -      "trainGold": 19940000,
 -      "trainStops": 508,
 -      "trainsRunning": 161,
